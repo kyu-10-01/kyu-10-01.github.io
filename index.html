@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>일정 보드</title>
+<meta name="description" content="풍문고 1학년 규현의 숙제·수행평가·시험 마감 보드">
+
+<!-- iOS 홈 화면 앱 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="일정 보드">
+<meta name="format-detection" content="telephone=no">
+
+<meta name="theme-color" content="#F7F5EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+
+<style>
+  :root {
+    --bg: #F7F5EE;
+    --surface: #FFFFFF;
+    --surface-2: #F0EDE3;
+    --ink: #1B1A17;
+    --ink-2: #5B5850;
+    --ink-3: #857F73;
+    --line: #E2DCCE;
+    --accent: #2447D6;
+    --accent-soft: rgba(36, 71, 214, 0.10);
+    --danger: #C42B2B;
+    --danger-soft: rgba(196, 43, 43, 0.10);
+    --ok: #0E7A49;
+    --ok-soft: rgba(14, 122, 73, 0.12);
+    --warn: #A85C00;
+    --warn-soft: rgba(168, 92, 0, 0.12);
+
+    --sub-kor: #C22A2F;
+    --sub-math: #1C43CE;
+    --sub-eng: #0C7048;
+    --sub-sci: #6A28B8;
+    --sub-soc: #9A5400;
+    --sub-etc: #414F63;
+
+    --shadow: 0 2px 10px rgba(27, 26, 23, 0.05);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121316;
+      --surface: #1B1D22;
+      --surface-2: #24272E;
+      --ink: #F2EFE9;
+      --ink-2: #B4AEA2;
+      --ink-3: #8A857B;
+      --line: #2C2F38;
+      --accent: #7D9BFF;
+      --accent-soft: rgba(125, 155, 255, 0.16);
+      --danger: #FF8080;
+      --danger-soft: rgba(255, 128, 128, 0.16);
+      --ok: #3FD08C;
+      --ok-soft: rgba(63, 208, 140, 0.16);
+      --warn: #F0A43A;
+      --warn-soft: rgba(240, 164, 58, 0.16);
+
+      --sub-kor: #FF8A8E;
+      --sub-math: #8FA9FF;
+      --sub-eng: #4ED3A0;
+      --sub-sci: #C09BFF;
+      --sub-soc: #F0B45A;
+      --sub-etc: #A7B6CC;
+
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .hero {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 22px 22px;
+    border-bottom: 1px solid var(--line);
+    padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+  }
+
+  .hero-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hero-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .hero-sub {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 3px 0 0;
+  }
+
+  .hero-date {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-label { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+
+  .stat-val {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  .stat-val.accent { color: var(--accent); }
+  .stat-val.ok { color: var(--ok); }
+  .stat-val.warn { color: var(--warn); }
+
+  .hint {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 16px 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .hint.show { display: flex; }
+  .hint button {
+    margin-left: auto;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 30px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink-2);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 16px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .tabs-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .tabs-strip::-webkit-scrollbar { display: none; }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 0 14px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 10px;
+  }
+
+  .sec-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 6px;
+    border-radius: 8px;
+    min-height: 36px;
+  }
+
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .task-card.done { opacity: 0.6; }
+
+  .task-top { display: flex; align-items: flex-start; gap: 10px; }
+
+  .check-btn {
+    width: 44px;
+    height: 44px;
+    margin: -8px 0 -8px -8px;
+    border: none;
+    background: transparent;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .check-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    border: 2px solid var(--line);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .check-btn:active .check-box { transform: scale(0.92); }
+
+  .task-card.done .check-box {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .badge-subject { background: var(--surface-2); }
+  .badge-type { background: var(--surface-2); color: var(--ink-2); }
+
+  .badge-dday {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge-dday.urgent { background: var(--danger-soft); color: var(--danger); }
+  .badge-dday.soon { background: var(--warn-soft); color: var(--warn); }
+  .badge-dday.nodate { background: var(--surface-2); color: var(--ink-3); }
+
+  .task-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .task-card.done .task-title { text-decoration: line-through; }
+
+  .task-note {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 5px 0 0;
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--ink-3);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 0;
+  }
+
+  .icon-btn.danger { color: var(--danger); font-size: 12px; width: auto; padding: 0 8px; }
+
+  .progress-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .page-nums {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-weight: 700;
+  }
+
+  .bar-track { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .step-btns { display: flex; gap: 6px; justify-content: flex-end; }
+
+  .step-btn {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 8px;
+    min-width: 44px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .step-btn:active { transform: scale(0.96); }
+
+  .empty-box {
+    text-align: center;
+    padding: 28px 14px;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    font-size: 14px;
+    word-break: keep-all;
+  }
+
+  .fab-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .fab {
+    pointer-events: auto;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 999px;
+    min-height: 48px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+  }
+  .fab:active { transform: scale(0.98); }
+
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .sheet-backdrop.open { display: flex; }
+
+  .sheet {
+    width: 100%;
+    max-width: 540px;
+    background: var(--surface);
+    border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; }
+  .sheet-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .input {
+    width: 100%;
+    min-width: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 11px;
+    font-size: 15px;
+  }
+
+  .input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  textarea.input { resize: vertical; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+  }
+  .btn-primary:active { transform: scale(0.99); }
+
+  .btn-danger-text {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px;
+    min-height: 44px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; border: 0;
+  }
+
+  @media (min-width: 820px) {
+    .wrap { grid-template-columns: minmax(0, 860px); justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div>
+        <h1 class="hero-title">일정 보드</h1>
+        <p class="hero-sub">숙제·수행평가·시험 마감 한눈에</p>
+      </div>
+      <div class="hero-date" id="todayBadge"></div>
+    </div>
+
+    <div class="summary-row">
+      <div class="stat-pill">
+        <div class="stat-label">남은 일정</div>
+        <div class="stat-val accent" id="statLeft">0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">3일 내 마감</div>
+        <div class="stat-val warn" id="statUrgent">0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">끝난 일정</div>
+        <div class="stat-val ok" id="statDone">0</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="hint" id="installHint">
+  <span>홈 화면에 추가하면 앱처럼 바로 열려요. 사파리 아래 <b>공유</b> → <b>홈 화면에 추가</b>.</span>
+  <button type="button" id="dismissHint" aria-label="안내 닫기">닫기</button>
+</div>
+
+<main class="wrap">
+  <section style="min-width: 0;">
+    <div class="tabs-strip" id="subjectTabs" role="tablist" aria-label="과목 선택"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title" id="listTitle">진행 중인 일정</h2>
+      <button class="btn-ghost" id="toggleDoneBtn" type="button">끝난 일정 숨기기</button>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+  </section>
+</main>
+
+<div class="fab-wrap">
+  <button class="fab" id="openAddBtn" type="button">＋ 일정 추가</button>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">일정 추가</h2>
+      <button class="btn-ghost" id="closeSheetBtn" type="button">닫기</button>
+    </div>
+    <form id="itemForm" style="display: flex; flex-direction: column; gap: 10px;">
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="fSubject">과목</label>
+          <select class="input" id="fSubject">
+            <option value="수학">수학</option>
+            <option value="국어">국어</option>
+            <option value="영어">영어</option>
+            <option value="과학">과학</option>
+            <option value="사회·역사">사회·역사</option>
+            <option value="기타·학교">기타·학교</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="fType">종류</label>
+          <select class="input" id="fType">
+            <option value="숙제">숙제</option>
+            <option value="수행평가">수행평가</option>
+            <option value="시험">시험</option>
+            <option value="리로스쿨">리로스쿨</option>
+            <option value="준비물">준비물</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="fTitle">내용</label>
+        <input class="input" id="fTitle" type="text" placeholder="예: 생명 발표" required maxlength="80">
+      </div>
+
+      <div>
+        <label class="field-label" for="fDue">마감일 (선택)</label>
+        <input class="input" id="fDue" type="date">
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="fStartP">시작 쪽·강 (선택)</label>
+          <input class="input" id="fStartP" type="number" min="0" inputmode="numeric" placeholder="예: 68">
+        </div>
+        <div>
+          <label class="field-label" for="fEndP">끝 쪽·강 (선택)</label>
+          <input class="input" id="fEndP" type="number" min="1" inputmode="numeric" placeholder="예: 128">
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="fNote">메모 (선택)</label>
+        <textarea class="input" id="fNote" rows="3" placeholder="예: 같이 하는 사람, 발표 주제, 준비물"></textarea>
+      </div>
+
+      <button class="btn-primary" type="submit" id="saveBtn">저장</button>
+      <button class="btn-danger-text" type="button" id="deleteFromSheetBtn" hidden>이 일정 삭제</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SUBJECTS = ['전체', '수학', '국어', '영어', '과학', '사회·역사', '기타·학교'];
+  var SUB_COLORS = {
+    '수학': 'var(--sub-math)',
+    '국어': 'var(--sub-kor)',
+    '영어': 'var(--sub-eng)',
+    '과학': 'var(--sub-sci)',
+    '사회·역사': 'var(--sub-soc)',
+    '기타·학교': 'var(--sub-etc)'
+  };
+
+  // ── 기본 일정 (seed) ───────────────────────────────────────────────
+  // seedV 를 올리면, 사용자가 체크한 상태는 그대로 두고 내용만 최신 기본값으로 맞춘다.
+  var SEED = [
+    {
+      id: 'perf_20261221_hist', seedV: 1, subject: '사회·역사', type: '수행평가',
+      title: '한국사 수행평가', due: '2026-12-21', done: false, note: '12/21(월)',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'task_20261221_haengteuk', seedV: 1, subject: '기타·학교', type: '숙제',
+      title: '행특_자기평가서 제출', due: '2026-12-21', done: false, note: '12/21(월)까지 제출',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'perf_20261223_bio', seedV: 1, subject: '과학', type: '수행평가',
+      title: '생명 발표', due: '2026-12-23', done: false,
+      note: '12/23(수)까지 · 장준혁이랑 같이 진행\n주제: 바다는 왜 이산화 탄소를 흡수할수록 산성화될까?',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'perf_20261223_soc', seedV: 1, subject: '사회·역사', type: '수행평가',
+      title: '통사 발표', due: '2026-12-23', done: false, note: '12/23(수)까지',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'perf_20261223_eng', seedV: 1, subject: '영어', type: '수행평가',
+      title: '영어 발표', due: '2026-12-23', done: false, note: '12/23(수)까지 · 장윤제랑 같이 진행',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'task_20270108_taptap', seedV: 1, subject: '기타·학교', type: '숙제',
+      title: '기출 탭탭', due: '2027-01-08', done: false, note: '1/8(금) 기한',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'exam_20261214_kor', seedV: 1, subject: '국어', type: '시험',
+      title: '공통국어2 시험 (1교시)', due: '2026-12-14', done: true,
+      note: '12/14(월) 1교시 · 교과서 114~173, 208~227쪽 / 해당 범위 부교재',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'exam_20261214_hist', seedV: 1, subject: '사회·역사', type: '시험',
+      title: '한국사2 시험 (2교시)', due: '2026-12-14', done: true,
+      note: '12/14(월) 2교시 · 교과서 66~102, 116~119, 124~127, 134~136, 146~147쪽 / 학습지',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'exam_20261215_math', seedV: 1, subject: '수학', type: '시험',
+      title: '공통수학2 시험', due: '2026-12-15', done: true,
+      note: '12/15(화) · 교과서 82~142쪽 / 부교재 39~51강 (진도는 부교재 강수 기준)',
+      startPage: 39, currentPage: 51, totalPage: 51
+    },
+    {
+      id: 'exam_20261216_eng', seedV: 1, subject: '영어', type: '시험',
+      title: '공통영어2 시험', due: '2026-12-16', done: true,
+      note: '12/16(수) · 교과서 65~69, 72, 89~93, 96쪽 / 10월 학평 31~42번 외 지문 (진도는 부교재 68~128쪽)',
+      startPage: 68, currentPage: 128, totalPage: 128
+    },
+    {
+      id: 'it_1796999240243', seedV: 1, subject: '국어', type: '숙제',
+      title: '국어 부교재 검사', due: '2026-12-17', done: true, note: '',
+      startPage: null, currentPage: null, totalPage: null
+    },
+    {
+      id: 'riro_consent', seedV: 1, subject: '기타·학교', type: '리로스쿨',
+      title: '리로스쿨 동의 처리하기', due: '', done: true, note: '미리 알림에서 가져온 항목',
+      startPage: null, currentPage: null, totalPage: null
+    }
+  ];
+
+  var K_ITEM = 'item:';
+  var K_DEL = 'deleted:';
+  var K_PREFS = 'prefs:v1';
+  var K_HINT = 'hint:hidden';
+
+  // ── 저장소 ─────────────────────────────────────────────────────────
+  function readJSON(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  function seededItem(d) {
+    return {
+      id: d.id, seedV: d.seedV, subject: d.subject, type: d.type, title: d.title,
+      due: d.due || '', done: !!d.done, note: d.note || '',
+      startPage: d.startPage, currentPage: d.currentPage, totalPage: d.totalPage
+    };
+  }
+
+  // 기본 일정 시드 + 버전이 올라간 기본 일정만 내용 병합 (체크 상태·진도는 유지)
+  function syncSeed() {
+    for (var i = 0; i < SEED.length; i++) {
+      var d = SEED[i];
+      if (localStorage.getItem(K_DEL + d.id)) continue;
+      var cur = readJSON(K_ITEM + d.id);
+      if (!cur || !cur.id) {
+        writeJSON(K_ITEM + d.id, seededItem(d));
+        continue;
+      }
+      if (!cur.seedV || cur.seedV < d.seedV) {
+        var merged = seededItem(d);
+        merged.done = !!cur.done;
+        merged.currentPage = (typeof cur.currentPage === 'number') ? cur.currentPage : d.currentPage;
+        writeJSON(K_ITEM + d.id, merged);
+      }
+    }
+  }
+
+  function loadItems() {
+    var map = {};
+    for (var i = 0; i < SEED.length; i++) {
+      var d = SEED[i];
+      if (!localStorage.getItem(K_DEL + d.id)) map[d.id] = seededItem(d);
+    }
+    for (var k = 0; k < localStorage.length; k++) {
+      var key = localStorage.key(k);
+      if (!key || key.indexOf(K_ITEM) !== 0) continue;
+      var obj = readJSON(key);
+      if (obj && obj.id) map[obj.id] = obj;
+    }
+    var list = Object.keys(map).map(function (id) { return map[id]; });
+    list.sort(function (a, b) {
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
+      if (a.due && !b.due) return -1;
+      if (!a.due && b.due) return 1;
+      return 0;
+    });
+    return list;
+  }
+
+  function saveItem(item) { writeJSON(K_ITEM + item.id, item); }
+
+  function removeItem(item) {
+    try { localStorage.removeItem(K_ITEM + item.id); } catch (e) {}
+    var isSeed = SEED.some(function (d) { return d.id === item.id; });
+    if (isSeed) {
+      try { localStorage.setItem(K_DEL + item.id, '1'); } catch (e) {}
+    }
+  }
+
+  function loadPrefs() {
+    var p = readJSON(K_PREFS);
+    return {
+      subject: (p && typeof p.subject === 'string') ? p.subject : '전체',
+      hideDone: !!(p && p.hideDone)
+    };
+  }
+
+  function savePrefs() { writeJSON(K_PREFS, { subject: state.subject, hideDone: state.hideDone }); }
+
+  // ── 상태 ───────────────────────────────────────────────────────────
+  var state = loadPrefs();
+  var pendingDeleteId = null;
+  var pendingDeleteTimer = null;
+  var editingId = null;
+
+  var today = new Date();
+  var DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+  var todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+
+  document.getElementById('todayBadge').textContent =
+    today.getFullYear() + '.' + pad(today.getMonth() + 1) + '.' + pad(today.getDate()) +
+    ' (' + DAY_NAMES[today.getDay()] + ')';
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function dday(due) {
+    if (!due) return null;
+    var p = due.split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return null;
+    var target = new Date(p[0], p[1] - 1, p[2]).getTime();
+    var diff = Math.round((target - todayMid) / 86400000);
+    if (diff < 0) return { label: 'D+' + Math.abs(diff), cls: 'urgent', diff: diff };
+    if (diff === 0) return { label: 'D-DAY', cls: 'urgent', diff: diff };
+    if (diff <= 3) return { label: 'D-' + diff, cls: 'soon', diff: diff };
+    return { label: 'D-' + diff, cls: '', diff: diff };
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (s) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+    });
+  }
+
+  // ── 렌더 ───────────────────────────────────────────────────────────
+  function renderTabs() {
+    var el = document.getElementById('subjectTabs');
+    el.innerHTML = '';
+    SUBJECTS.forEach(function (s) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (state.subject === s ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', state.subject === s ? 'true' : 'false');
+      btn.textContent = s;
+      btn.onclick = function () {
+        state.subject = s;
+        savePrefs();
+        render();
+      };
+      el.appendChild(btn);
+    });
+  }
+
+  function render() {
+    renderTabs();
+
+    var items = loadItems();
+    var left = 0, done = 0, urgent = 0;
+    items.forEach(function (i) {
+      if (i.done) { done++; return; }
+      left++;
+      var d = dday(i.due);
+      if (d && (d.cls === 'urgent' || d.cls === 'soon')) urgent++;
+    });
+
+    document.getElementById('statLeft').textContent = left;
+    document.getElementById('statUrgent').textContent = urgent;
+    document.getElementById('statDone').textContent = done;
+
+    var toggleBtn = document.getElementById('toggleDoneBtn');
+    toggleBtn.textContent = state.hideDone ? '끝난 일정 보기' : '끝난 일정 숨기기';
+
+    var listEl = document.getElementById('taskList');
+    listEl.innerHTML = '';
+
+    var visible = items.filter(function (i) {
+      if (state.subject !== '전체' && i.subject !== state.subject) return false;
+      if (state.hideDone && i.done) return false;
+      return true;
+    });
+
+    document.getElementById('listTitle').textContent =
+      state.subject === '전체' ? '전체 일정' : state.subject + ' 일정';
+
+    if (!visible.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-box';
+      empty.textContent = '여기에는 아직 일정이 없어요. 아래 ＋ 일정 추가로 넣으면 돼.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    visible.forEach(function (item) {
+      listEl.appendChild(buildCard(item));
+    });
+  }
+
+  function buildCard(item) {
+    var card = document.createElement('article');
+    card.className = 'task-card' + (item.done ? ' done' : '');
+
+    var subColor = SUB_COLORS[item.subject] || 'var(--sub-etc)';
+    var d = dday(item.due);
+
+    var progressHtml = '';
+    if (item.totalPage && Number(item.totalPage) > 0) {
+      var start = Number(item.startPage || 0);
+      var cur = Number(item.currentPage == null ? start : item.currentPage);
+      var total = Number(item.totalPage);
+      var span = Math.max(1, total - start);
+      var moved = Math.max(0, Math.min(span, cur - start));
+      var pct = Math.round((moved / span) * 100);
+      progressHtml =
+        '<div class="progress-box">' +
+          '<div class="progress-row">' +
+            '<span style="color: var(--ink-2); font-weight: 600;">진도</span>' +
+            '<span class="page-nums">' + cur + ' / ' + total +
+              ' <span style="color: var(--accent);">(' + pct + '%)</span></span>' +
+          '</div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<div class="step-btns">' +
+            '<button class="step-btn" data-act="step" data-delta="-1" type="button">-1</button>' +
+            '<button class="step-btn" data-act="step" data-delta="1" type="button">+1</button>' +
+            '<button class="step-btn" data-act="step" data-delta="5" type="button">+5</button>' +
+            '<button class="step-btn" data-act="step" data-delta="10" type="button">+10</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var confirmDelete = pendingDeleteId === item.id;
+
+    card.innerHTML =
+      '<div class="task-top">' +
+        '<button class="check-btn" data-act="toggle" type="button" aria-pressed="' + (item.done ? 'true' : 'false') + '" aria-label="완료 표시">' +
+          '<span class="check-box">' + (item.done ? '✓' : '') + '</span>' +
+        '</button>' +
+        '<div class="task-body">' +
+          '<div class="badges">' +
+            '<span class="badge badge-subject" style="color:' + subColor + ';">' + esc(item.subject) + '</span>' +
+            '<span class="badge badge-type">' + esc(item.type) + '</span>' +
+            (d
+              ? '<span class="badge badge-dday ' + d.cls + '">' + d.label + '</span>'
+              : '<span class="badge badge-dday nodate">날짜 없음</span>') +
+          '</div>' +
+          '<h3 class="task-title">' + esc(item.title) + '</h3>' +
+          (item.note ? '<p class="task-note">' + esc(item.note) + '</p>' : '') +
+        '</div>' +
+        '<div class="card-actions">' +
+          '<button class="icon-btn" data-act="edit" type="button" aria-label="수정">수정</button>' +
+          '<button class="icon-btn' + (confirmDelete ? ' danger' : '') + '" data-act="delete" type="button" aria-label="삭제">' +
+            (confirmDelete ? '삭제' : '✕') +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      progressHtml;
+
+    card.querySelector('[data-act="toggle"]').onclick = function () {
+      item.done = !item.done;
+      if (item.done && item.totalPage) item.currentPage = item.totalPage;
+      saveItem(item);
+      render();
+    };
+
+    card.querySelector('[data-act="edit"]').onclick = function () { openSheet(item); };
+
+    card.querySelector('[data-act="delete"]').onclick = function () {
+      if (pendingDeleteId === item.id) {
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteId = null;
+        removeItem(item);
+        render();
+        return;
+      }
+      pendingDeleteId = item.id;
+      clearTimeout(pendingDeleteTimer);
+      pendingDeleteTimer = setTimeout(function () {
+        pendingDeleteId = null;
+        render();
+      }, 3500);
+      render();
+    };
+
+    card.querySelectorAll('[data-act="step"]').forEach(function (btn) {
+      btn.onclick = function () {
+        var delta = Number(btn.getAttribute('data-delta'));
+        var minP = Number(item.startPage || 0);
+        var next = Math.max(minP, Math.min(Number(item.totalPage), Number(item.currentPage == null ? minP : item.currentPage) + delta));
+        item.currentPage = next;
+        item.done = next >= Number(item.totalPage);
+        saveItem(item);
+        render();
+      };
+    });
+
+    return card;
+  }
+
+  // ── 시트(추가·수정) ───────────────────────────────────────────────
+  var backdrop = document.getElementById('sheetBackdrop');
+  var sheetTitle = document.getElementById('sheetTitle');
+  var form = document.getElementById('itemForm');
+  var deleteFromSheet = document.getElementById('deleteFromSheetBtn');
+
+  function openSheet(item) {
+    editingId = item ? item.id : null;
+    sheetTitle.textContent = item ? '일정 수정' : '일정 추가';
+    document.getElementById('fSubject').value = item ? item.subject : '기타·학교';
+    document.getElementById('fType').value = item ? item.type : '숙제';
+    document.getElementById('fTitle').value = item ? item.title : '';
+    document.getElementById('fDue').value = item && item.due ? item.due : '';
+    document.getElementById('fStartP').value = item && item.startPage != null ? item.startPage : '';
+    document.getElementById('fEndP').value = item && item.totalPage != null ? item.totalPage : '';
+    document.getElementById('fNote').value = item ? (item.note || '') : '';
+    deleteFromSheet.hidden = !item;
+    backdrop.classList.add('open');
+    setTimeout(function () { document.getElementById('fTitle').focus(); }, 50);
+  }
+
+  function closeSheet() {
+    backdrop.classList.remove('open');
+    editingId = null;
+    form.reset();
+  }
+
+  document.getElementById('openAddBtn').onclick = function () { openSheet(null); };
+  document.getElementById('closeSheetBtn').onclick = closeSheet;
+  backdrop.onclick = function (e) { if (e.target === backdrop) closeSheet(); };
+
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    var title = document.getElementById('fTitle').value.trim();
+    if (!title) return;
+
+    var startRaw = document.getElementById('fStartP').value;
+    var endRaw = document.getElementById('fEndP').value;
+    var totalPage = endRaw !== '' ? Number(endRaw) : null;
+    var startPage = startRaw !== '' ? Number(startRaw) : null;
+
+    var existing = editingId ? readJSON(K_ITEM + editingId) : null;
+
+    var item;
+    if (existing) {
+      item = existing;
+      item.subject = document.getElementById('fSubject').value;
+      item.type = document.getElementById('fType').value;
+      item.title = title;
+      item.due = document.getElementById('fDue').value;
+      item.note = document.getElementById('fNote').value.trim();
+      item.startPage = startPage;
+      item.totalPage = totalPage;
+      if (totalPage == null) {
+        item.currentPage = null;
+      } else if (typeof item.currentPage !== 'number') {
+        item.currentPage = startPage != null ? startPage : 0;
+      }
+    } else {
+      item = {
+        id: 'it_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        seedV: 0,
+        subject: document.getElementById('fSubject').value,
+        type: document.getElementById('fType').value,
+        title: title,
+        due: document.getElementById('fDue').value,
+        note: document.getElementById('fNote').value.trim(),
+        startPage: startPage,
+        totalPage: totalPage,
+        currentPage: totalPage != null ? (startPage != null ? startPage : 0) : null,
+        done: false
+      };
+    }
+
+    saveItem(item);
+    var wasNew = !existing;
+    closeSheet();
+    if (wasNew && state.subject !== '전체' && state.subject !== item.subject) {
+      state.subject = '전체';
+      savePrefs();
+    }
+    render();
+  };
+
+  deleteFromSheet.onclick = function () {
+    var existing = editingId ? readJSON(K_ITEM + editingId) : null;
+    if (!existing) return;
+    if (deleteFromSheet.dataset.armed !== '1') {
+      deleteFromSheet.dataset.armed = '1';
+      deleteFromSheet.textContent = '한 번 더 누르면 삭제돼요';
+      return;
+    }
+    deleteFromSheet.dataset.armed = '0';
+    deleteFromSheet.textContent = '이 일정 삭제';
+    removeItem(existing);
+    closeSheet();
+    render();
+  };
+
+  document.getElementById('toggleDoneBtn').onclick = function () {
+    state.hideDone = !state.hideDone;
+    savePrefs();
+    render();
+  };
+
+  // ── 홈 화면 추가 안내 ──────────────────────────────────────────────
+  (function () {
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (standalone || !isIOS) return;
+    if (localStorage.getItem(K_HINT) === '1') return;
+    document.getElementById('installHint').classList.add('show');
+    document.getElementById('dismissHint').onclick = function () {
+      try { localStorage.setItem(K_HINT, '1'); } catch (e) {}
+      document.getElementById('installHint').classList.remove('show');
+    };
+  })();
+
+  // ── 시작 ───────────────────────────────────────────────────────────
+  syncSeed();
+  render();
+
+  // ── 오프라인 캐시 ──────────────────────────────────────────────────
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
