@@ -550,6 +550,13 @@
   }
   .btn-primary:active { transform: scale(0.99); }
 
+  .form-error {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+
   .btn-danger-text {
     background: transparent;
     border: none;
@@ -631,7 +638,7 @@
       <h2 id="sheetTitle">일정 추가</h2>
       <button class="btn-ghost" id="closeSheetBtn" type="button">닫기</button>
     </div>
-    <form id="itemForm" style="display: flex; flex-direction: column; gap: 10px;">
+    <form id="itemForm" novalidate style="display: flex; flex-direction: column; gap: 10px;">
       <div class="form-grid">
         <div>
           <label class="field-label" for="fSubject">과목</label>
@@ -683,6 +690,7 @@
         <textarea class="input" id="fNote" rows="3" placeholder="예: 같이 하는 사람, 발표 주제, 준비물"></textarea>
       </div>
 
+      <p class="form-error" id="formError" hidden>내용을 입력해 주세요.</p>
       <button class="btn-primary" type="submit" id="saveBtn">저장</button>
       <button class="btn-danger-text" type="button" id="deleteFromSheetBtn" hidden>이 일정 삭제</button>
     </form>
@@ -1091,8 +1099,15 @@
 
   form.onsubmit = function (e) {
     e.preventDefault();
-    var title = document.getElementById('fTitle').value.trim();
-    if (!title) return;
+    var errorEl = document.getElementById('formError');
+    var titleInput = document.getElementById('fTitle');
+    var title = titleInput.value.trim();
+    if (!title) {
+      errorEl.hidden = false;
+      titleInput.focus();
+      return;
+    }
+    errorEl.hidden = true;
 
     var startRaw = document.getElementById('fStartP').value;
     var endRaw = document.getElementById('fEndP').value;
